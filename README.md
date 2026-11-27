@@ -44,6 +44,14 @@ Script tạo từng archive thử ở ngoài thư mục nguồn, kể cả khi �
 
 Chọn **PPMd mức 5** cho EXE vì bộ văn bản/log mục tiêu giảm **292.583 byte (45,44%)** so với mặc định gốc. Với tệp 64 MiB, PPMd mức 9 giảm **878.462 byte (26,70%)** và PPMd mức 5 tăng 2.472.198 byte. Mẫu ZIP giữ kết quả gốc với mức giảm **0 byte**. LZMA2 mức 9 chỉ cải thiện kích thước so với mặc định trên bộ văn bản/log trong ba mẫu này, nơi cả hai cấu hình PPMd đều nhỏ hơn, nên ba ứng viên trên đủ để chọn kết quả tốt nhất đã đo được. Kích thước và thời gian phụ thuộc dữ liệu. Chi phí của script là chạy nhiều ứng viên tuần tự. RAM chưa được đo.
 
+**Vì sao PPMd lúc thắng, lúc thua.** LZMA2 thay đoạn đã gặp bằng tham chiếu (vị trí, độ dài) trong từ điển, ở mức 5 tối đa 32 MiB (`LZMA2:25`). PPMd đoán byte kế tiếp từ các byte vừa đọc. Mức 5 dùng ngữ cảnh 6 byte và 16 MiB bộ nhớ (`PPMD:o6:mem24`), mức 9 dùng 32 byte và 256 MiB (`PPMD:o32:mem28`), theo `l -slt` trong log benchmark.
+
+- `input.txt` 64 MiB được ghép ngẫu nhiên từ đúng 10.000 dòng cố định (`generate_input` trong `topic06_common.py`), nên mọi dòng đều lặp nguyên vẹn. LZMA2 thay cả dòng bằng một tham chiếu. PPMd mức 5 chỉ thấy 6 byte, không nhận ra dòng đang lặp và phải đoán từng chữ số. PPMd mức 9 thấy 32 byte, đủ nhận ra dòng, nên nhỏ hơn cả LZMA2.
+- Thư mục log có các dòng cùng cấu trúc nhưng khác số ngẫu nhiên, nên ít đoạn trùng dài. Ngữ cảnh ngắn như `INFO worker=` lại dễ đoán, nên PPMd mức 5 thắng.
+- Mẫu ZIP chứa dữ liệu đã nén, gần như ngẫu nhiên. LZMA2 có khối không nén nên giữ gần nguyên kích thước. PPMd vẫn mã hóa từng byte nên lớn hơn khoảng 2,5%.
+
+**Thời gian chỉ đo một lần mỗi ca.** `Mặc định` và `-m0=LZMA2 -mx=5` trên tệp 64 MiB tạo archive giống nhau từng byte nhưng đo được 28,7564 và 33,5633 giây, lệch khoảng 17%. Chỉ nên kết luận khi chênh lệch lớn hơn nhiều mức này, ví dụ PPMd mức 5 so với LZMA2 trên tệp 64 MiB.
+
 `-m0` chọn phương pháp nén có chỉ số 0, ví dụ `-m0=LZMA2` hoặc `-m0=PPMd`. `-mx` chọn mức cấu hình, ví dụ Normal (`5`) và Ultra (`9`). LZMA2 dùng từ điển để thay chuỗi lặp bằng tham chiếu rồi mã hóa xác suất. PPMd dự đoán byte tiếp theo dựa trên ngữ cảnh các byte trước đó và mã hóa theo xác suất dự đoán. Tăng mức có thể đổi kích thước từ điển hoặc mô hình và ảnh hưởng đến thời gian, bộ nhớ và kích thước archive. [Định dạng 7z](https://www.7-zip.org/7z.html) · [Mã nguồn 7-Zip 26.06](https://github.com/ip7z/7zip/tree/26.06)
 
 ## Chạy trực tiếp EXE và tái tạo bản vá
@@ -86,6 +94,24 @@ python .\setup_compression.py --package 'D:\Tải xuống\7z2606-extra.7z' `
     --x64dbg-export 'D:\Lab\ppmd-export.bin'
 ```
 
+## Vá thủ công bằng x64dbg GUI
+
+Dùng **x64dbg `2026.05.27`** (`release\x64\x64dbg.exe`) trên `bin\7za.exe`.
+
+1. Mở `bin\7za.exe` bằng **File → Open** và để chương trình dừng.
+2. Trong CPU view, bấm `Ctrl+G` và nhập `7za.exe:$78339`. Chụp ảnh **trước khi vá** với ba lệnh `lea edx, [rbx+5]`, `cmp ecx, 0xFFFFFFFF`, `cmovz ecx, edx`.
+3. Bấm `Space` tại `7za.exe:$78339` và ráp `lea r13, [rip+0x84EA0]`, giống lệnh trong `x64dbg-ppmd-template.txt`. Byte mới phải là `4C 8D 2D A0 4E 08 00`.
+4. Hai byte tại `7za.exe:$78340` và `7za.exe:$78341` phải là `90`. Nếu chưa, bấm `Space` tại từng địa chỉ và ráp `nop`, hoặc chọn hai byte trong **Dump 1** rồi dùng **Binary → Fill...** với hex `90`. Không dùng lệnh console `fill` vì lệnh này không ghi vào bảng Patch.
+5. Chụp ảnh **sau khi vá**: `lea r13, ...` rồi hai `nop`. x64dbg thường hiện chú thích chuỗi `"PPMD"` cạnh lệnh `lea`.
+6. Mở **File → Patch file** (`Ctrl+P`), kiểm tra đúng 9 byte vá trong `7za.exe` và chụp ảnh bảng này. Bấm **Patch File** và lưu thành `7za-ppmd-gui.exe`.
+7. `Get-FileHash -Algorithm SHA256 .\7za-ppmd-gui.exe` phải ra `1cb1b0b4546dc11598a2ea3a22a639e475c2d33b8f7b8a94e304a3a18faa6b19`, giống `bin\7za-ppmd.exe`.
+
+Nạp nhanh khi demo: mở `bin\7za.exe`, vào **File → Patch file**, bấm **Import**, chọn `topic06-ppmd.1337`, xem lại `7za.exe:$78339` rồi bấm **Patch File**. Tệp `.1337` chứa đúng 9 byte trên. Áp các byte này lên EXE gốc cho ra SHA-256 của `7za-ppmd.exe`.
+
+Lưu ảnh vào `evidence/size-optimization/` với tên `x64dbg-gui-before.png`, `x64dbg-gui-after.png` và `x64dbg-gui-patches.png`. Các bước GUI và lệnh Import chưa được chạy lại trên bản PPMd; minh chứng debugger hiện có là log headless.
+
+## Kiểm thử lại
+
 Tái chạy benchmark và kiểm thử vào thư mục minh chứng mới. `--fixture` có thể dùng để đưa lại tệp `input.txt` cũ. Khi bỏ tham số này, script tái tạo đúng tệp từ seed và đối chiếu SHA-256.
 
 ```powershell
@@ -96,14 +122,31 @@ python .\test_compression.py --evidence-dir .\topic06-xac-minh-moi
 
 Tám ca chạy EXE trực tiếp đạt, gồm các đối chiếu archive từng byte cho mặc định PPMd, `-m0=LZMA2`, `-mx=9` và `-mx=0` (`Copy`). Bảy ca trên Windows PowerShell 5.1 đạt, gồm tệp văn bản, thư mục Unicode có đích bên trong nguồn, ZIP, nguồn thiếu, đích có sẵn, một ứng viên thất bại và toàn bộ ứng viên thất bại. Các archive được xuất đều giải nén bằng 7-Zip gốc và khớp đường dẫn cùng SHA-256. PowerShell 7 cũng được kiểm tra với một tệp Unicode. [EXE trực tiếp](evidence/size-optimization/verification/direct-results.json) · [Windows PowerShell 5.1](evidence/size-optimization/verification/cli-results.json) · [PowerShell 7](evidence/size-optimization/powershell7.txt)
 
+`test_compression.py` có thêm cặp ca `original-md` và `patched-md` với `-md=1m` và không có `-m0`. Theo `CMultiMethodProps::SetProperty`, tham số riêng của phương pháp như `-md` tạo phương pháp số 0 với tên rỗng. `SetMainMethod` điền `LZMA2` vào tên rỗng trong vòng lặp trước nhánh đã vá, nên bản vá dùng `LZMA2:20` giống bản gốc. Hai ca này chưa có trong minh chứng đã lưu. Chạy lại `test_compression.py` để ghi kết quả.
+
 ## Kịch bản trình bày 3–5 phút
 
-1. **Phút 0–1.** Chọn một thư mục văn bản có vài tệp, ví dụ `D:\Tài liệu dự án`. Chạy lệnh `Compress-Topic06.ps1` ở phần thiết lập.
-2. **Phút 1–2.** Chỉ vào `Original default`, số byte của ứng viên thắng, `Check = PASS` và đường dẫn `Archive`.
-3. **Phút 2–3.** Giải nén bằng EXE gốc vào thư mục mới. Đối chiếu đường dẫn tương đối và SHA-256. Kết quả khớp khi `Compare-Object` không in khác biệt.
+Trọng tâm là bản vá. Script PowerShell để cuối nếu còn thời gian. Chạy ở thư mục repo, dùng một thư mục văn bản có vài tệp, ví dụ `D:\Tài liệu dự án`, và tên archive mới cho mỗi lần chạy.
+
+1. **Phút 0–1. Chỗ cần vá.** Mở `bin\7za.exe` trong x64dbg và nhảy đến `7za.exe:$78339`. Khi không có `-m0`, 7-Zip tự thêm một phương pháp: mức 0 dùng `Copy`, còn lại dùng tên trong `r13` (`LZMA2`). Ba lệnh tại đây chỉ tính mức (chưa chỉ định thì là 5) để so với 0.
+2. **Phút 1–2. Vá.** Làm bước 3–7 ở phần x64dbg GUI, hoặc Import `topic06-ppmd.1337`. Chiếu bảng **Patch file** với 9 byte, lưu `7za-ppmd-gui.exe` vào thư mục repo và chạy `Get-FileHash`.
+3. **Phút 2–3. Chạy bản vá.** Archive tạo bằng bản vá không có `-m0`, `-mx` phải giống từng byte archive tạo bằng EXE gốc với `-m0=PPMd -mx=5`. Dòng cuối in `True` khi hai archive giống nhau.
 
    ```powershell
-   .\bin\7za.exe x 'D:\Backup\Tài liệu dự án.7z' '-oD:\Khôi phục demo'
+   .\7za-ppmd-gui.exe a -t7z -mmt=1 demo-patched.7z 'D:\Tài liệu dự án'
+   .\bin\7za.exe a -t7z -mmt=1 -m0=PPMd -mx=5 demo-ppmd5.7z 'D:\Tài liệu dự án'
+   .\bin\7za.exe l -slt demo-patched.7z | Select-String '^Method = .'
+   (Get-FileHash demo-patched.7z).Hash -eq (Get-FileHash demo-ppmd5.7z).Hash
+   ```
+
+4. **Phút 3–4. Tham số vẫn hoạt động và dữ liệu toàn vẹn.** `-m0=LZMA2` cho `LZMA2`, `-mx=0` cho `Copy`. Giải nén archive của bản vá bằng EXE gốc rồi đối chiếu đường dẫn và SHA-256. Kết quả khớp khi `Compare-Object` không in khác biệt.
+
+   ```powershell
+   .\7za-ppmd-gui.exe a -t7z -mmt=1 -m0=LZMA2 demo-lzma2.7z 'D:\Tài liệu dự án'
+   .\7za-ppmd-gui.exe a -t7z -mmt=1 -mx=0 demo-copy.7z 'D:\Tài liệu dự án'
+   .\bin\7za.exe l -slt demo-lzma2.7z | Select-String '^Method = .'
+   .\bin\7za.exe l -slt demo-copy.7z | Select-String '^Method = .'
+   .\bin\7za.exe x demo-patched.7z '-oD:\Khôi phục demo'
    function Get-TreeHashes($Root) {
        $base = (Get-Item -LiteralPath $Root).FullName.TrimEnd('\')
        Get-ChildItem -LiteralPath $base -File -Recurse -Force | ForEach-Object {
@@ -115,7 +158,7 @@ Tám ca chạy EXE trực tiếp đạt, gồm các đối chiếu archive từn
        @(Get-TreeHashes 'D:\Khôi phục demo\Tài liệu dự án')
    ```
 
-4. **Phút 3–5.** Chạy riêng `bin\7za-ppmd.exe` bỏ `-m0` và `-mx`, rồi chiếu `Method = PPMD` và vùng RVA `78339` trong log x64dbg hoặc Ghidra. EXE quyết định PPMd mặc định. PowerShell tự động thử ứng viên, kiểm tra tính hợp lệ và chọn theo số byte.
+5. **Phút 4–5 (nếu còn thời gian). Script PowerShell.** Chạy lệnh `Compress-Topic06.ps1` ở phần thiết lập và chỉ vào ứng viên thắng. Nói rõ PPMd mức 5 chỉ có lợi với văn bản/log. Với tệp 64 MiB và ZIP, script giữ cấu hình khác nhỏ hơn.
 
 ## Thí nghiệm Fast (3) ban đầu
 
