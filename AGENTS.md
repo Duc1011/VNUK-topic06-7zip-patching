@@ -4,7 +4,7 @@ Giảng viên yêu cầu demo binary patching trên phần mềm thực tế. Nh
 
 Công cụ hiện tại ưu tiên kích thước archive và dùng bản vá PPMd mức 5. Xem `README.md` cho công cụ hiện tại và `legacy-fast3/README.md` cho thí nghiệm ban đầu.
 
-Ưu tiên độ chính xác của project và khả năng trình diễn trước giảng viên. Người dùng đã hoãn phần báo cáo, nên chỉ chỉnh PDF hoặc báo cáo khi có yêu cầu mới về phần đó. `docs/VNUK-Project-Proposal-06-EN.pdf` là đề cương tiếng Anh.
+Ưu tiên độ chính xác của project và khả năng trình diễn trước giảng viên. Người dùng đã hoãn phần báo cáo, nên chỉ chỉnh PDF hoặc báo cáo khi có yêu cầu mới về phần đó. `docs/VNUK-Project-Proposal-06-EN.pdf` là đề cương tiếng Anh, `docs/VNUK-Topic06-Final-Report-EN.docx` là báo cáo cuối kỳ.
 
 ## Nguồn sự thật
 1. Quyết định mới của user (luật dùng cho mọi việc ghi vào file này; luật của một phần ghi vào `docs/rules/<Phần>.md`).
@@ -22,8 +22,9 @@ Thư mục là `docs/` chữ thường: Windows không phân biệt hoa thườn
 
 ## Đổi X thì nhớ Y
 - SHA-256 của `7za-ppmd.exe` ghi ở 3 chỗ: `PATCHED_SHA` trong `setup_compression.py`, `Compress-Topic06.ps1` và bảng SHA-256 trong `README.md`. SHA-256 của EXE gốc và gói nằm ở `topic06_common.py`, `Compress-Topic06.ps1` và `README.md`.
-- Byte vá (`BEFORE`/`AFTER`, RVA `0x78339`) trong `setup_compression.py` phải khớp `x64dbg-ppmd-template.txt` và khối disassembly trong `README.md`.
+- Byte vá (`BEFORE`/`AFTER`, RVA `0x78339`) trong `setup_compression.py` phải khớp `x64dbg-ppmd-template.txt`, `topic06-ppmd.1337`, khối disassembly và các bước x64dbg GUI trong `README.md`.
 - Chạy lại benchmark thì cập nhật bảng số liệu và phần trăm trong `README.md` theo `results.json` mới.
+  Mẫu ZIP sinh ra khác SHA-256 giữa Python 3.13.1 và 3.14.10 (đo 2026-12-02), nên số PPMd của ZIP đổi theo bản Python.
 
 ## Mục lục `docs/rules/`
 | File | Đọc trước khi đụng vào |
@@ -32,6 +33,7 @@ Thư mục là `docs/` chữ thường: Windows không phân biệt hoa thườn
 
 ## Git và nguồn trao đổi
 
-Remote `Duc1011/VNUK-topic06-7zip-patching`, nhánh chính `main`. Theo chat cũ, repo được đặt Private vì PDF có thông tin sinh viên. Ruleset `Protect main` đã được lưu, và GitHub lúc đó báo gói hiện tại chưa thực thi ruleset trên repo Private.
+Remote `Duc1011/VNUK-topic06-7zip-patching`, nhánh chính `main`. Repo đang **Public** (user xác nhận 2026-12-02): mọi thứ push lên đều công khai, kể cả tên và MSSV trong PDF/báo cáo, đường dẫn máy trong log và email trong commit.
+Ruleset `Protect main` đang active (chặn xoá, chặn force-push, bắt buộc pull request, không ai bypass): đưa thay đổi vào `main` qua pull request.
 
 Nguồn lịch sử: [Đọc nội dung link ChatGPT](https://chatgpt.com/s/cx_6b05432f8c308191969ecdc27a6bb1db) và [Sửa báo cáo patching](https://chatgpt.com/share/6b008fad-3b2c-83ec-967e-fa2f6dd3fb08).
