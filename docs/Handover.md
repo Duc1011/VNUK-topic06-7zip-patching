@@ -8,4 +8,3 @@
    Mục 3.4, 4.4, 5.2, 6 và bảng 2, 4, 6 đã sửa ngày 2026-12-02; báo cáo từ 9 lên 10 trang (bảng 9 giữ liền khối nên nhảy sang trang 9).
    Khi làm tiếp phần báo cáo, giữ bố cục mẫu VNUK và tập trung vào nguyên lý, kỹ thuật binary patching.
 2. **Nhóm tự làm trên máy Windows** (theo note chat cũ): chụp ảnh x64dbg GUI cho bản PPMd theo mục "Vá thủ công bằng x64dbg GUI" trong README, rồi chèn vào báo cáo (ví dụ mục 4.2). Các bước GUI và lệnh Import file `.1337` chưa ai chạy thử trên x64dbg thật.
-3. **Hỏi thầy**: báo cáo lấy PPMd làm bản chính, Fast (3) làm thí nghiệm ban đầu (thầy muốn giữ Fast (3) thì phải đảo).

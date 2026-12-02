@@ -2,7 +2,7 @@
 
 Giảng viên yêu cầu demo binary patching trên phần mềm thực tế. Nhóm chọn `x64/7za.exe`, bản dòng lệnh độc lập trong gói chính thức **7-Zip Extra 26.06 x64** (`7z2606-extra.7z`). Thí nghiệm ban đầu đổi mức nén mặc định khi tạo `.7z` từ **Normal (5)** sang **Fast (3)** và giữ khả năng ghi đè bằng `-mx`. Demo nén và giải nén chạy trên Windows x64 qua PowerShell. x64dbg GUI dùng để trình diễn thao tác vá, còn giao diện 7-Zip nằm ngoài phạm vi đề tài.
 
-Công cụ hiện tại ưu tiên kích thước archive và dùng bản vá PPMd mức 5. Xem `README.md` cho công cụ hiện tại và `legacy-fast3/README.md` cho thí nghiệm ban đầu.
+Công cụ hiện tại ưu tiên kích thước archive và dùng bản vá PPMd mức 5. Báo cáo và demo lấy PPMd làm bản chính, Fast (3) là thí nghiệm ban đầu (user chốt 2026-12-02). Xem `README.md` cho công cụ hiện tại và `legacy-fast3/README.md` cho thí nghiệm ban đầu.
 
 Ưu tiên độ chính xác của project và khả năng trình diễn trước giảng viên. Người dùng đã hoãn phần báo cáo, nên chỉ chỉnh PDF hoặc báo cáo khi có yêu cầu mới về phần đó. `docs/VNUK-Project-Proposal-06-EN.pdf` là đề cương tiếng Anh, `docs/VNUK-Topic06-Final-Report-EN.docx` là báo cáo cuối kỳ.
 
