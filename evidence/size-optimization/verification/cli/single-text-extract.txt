@@ -1,6 +1,6 @@
-C:\Users\ADMIN\Downloads\Programs\malware_project\bin\7za.exe x -sccUTF-8 -oC:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-knsve1nx\restore-zhql7_ne -- "C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-knsve1nx\Kết quả nén\Tệp lớn.7z"
+C:\topic06\bin\7za.exe x -sccUTF-8 -oC:\topic06\topic06-tests-7m2elzif\restore-pdblr2ab -- "C:\topic06\topic06-tests-7m2elzif\Kết quả nén\Tệp lớn.7z"
 Exit code: 0
-Elapsed seconds: 6.8468
+Elapsed seconds: 5.0931
 
 
 7-Zip (a) 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06
@@ -8,9 +8,9 @@ Elapsed seconds: 6.8468
 Scanning the drive for archives:
 1 file, 2411624 bytes (2356 KiB)
 
-Extracting archive: C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-knsve1nx\Kết quả nén\Tệp lớn.7z
+Extracting archive: C:\topic06\topic06-tests-7m2elzif\Kết quả nén\Tệp lớn.7z
 --
-Path = C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-knsve1nx\Kết quả nén\Tệp lớn.7z
+Path = C:\topic06\topic06-tests-7m2elzif\Kết quả nén\Tệp lớn.7z
 Type = 7z
 Physical Size = 2411624
 Headers Size = 146

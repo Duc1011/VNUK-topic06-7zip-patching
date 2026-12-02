@@ -1,6 +1,6 @@
-C:\Users\ADMIN\Downloads\Programs\malware_project\bin\7za.exe l -sccUTF-8 -slt C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-knsve1nx\candidate.7z
+C:\topic06\bin\7za.exe l -sccUTF-8 -slt C:\topic06\topic06-tests-7m2elzif\candidate.7z
 Exit code: 0
-Elapsed seconds: 0.0206
+Elapsed seconds: 0.0129
 
 
 7-Zip (a) 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06
@@ -8,10 +8,10 @@ Elapsed seconds: 0.0206
 Scanning the drive for archives:
 1 file, 643952 bytes (629 KiB)
 
-Listing archive: C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-knsve1nx\candidate.7z
+Listing archive: C:\topic06\topic06-tests-7m2elzif\candidate.7z
 
 --
-Path = C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-knsve1nx\candidate.7z
+Path = C:\topic06\topic06-tests-7m2elzif\candidate.7z
 Type = 7z
 Physical Size = 643952
 Headers Size = 449

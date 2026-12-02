@@ -40,8 +40,8 @@
     "archive_bytes": 2098189,
     "candidates": {
       "Original default": 2098189,
-      "Patched default": 2149717,
-      "PPMd Ultra": 2142466
+      "Patched default": 2149595,
+      "PPMd Ultra": 2142395
     },
     "baseline_bytes": 2098189,
     "extract_exit_code": 0,
@@ -72,10 +72,10 @@
     "winner": "PPMd Ultra",
     "archive_bytes": 396450,
     "candidates": {
-      "Original default": 643959,
+      "Original default": 643960,
       "PPMd Ultra": 396450
     },
-    "baseline_bytes": 643959,
+    "baseline_bytes": 643960,
     "extract_exit_code": 0,
     "paths_and_sha256_match": true,
     "source_unchanged": true,

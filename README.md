@@ -120,9 +120,9 @@ python .\benchmark_compression.py --package 'D:\Tải xuống\7z2606-extra.7z' `
 python .\test_compression.py --evidence-dir .\topic06-xac-minh-moi
 ```
 
-Tám ca chạy EXE trực tiếp đạt, gồm các đối chiếu archive từng byte cho mặc định PPMd, `-m0=LZMA2`, `-mx=9` và `-mx=0` (`Copy`). Bảy ca trên Windows PowerShell 5.1 đạt, gồm tệp văn bản, thư mục Unicode có đích bên trong nguồn, ZIP, nguồn thiếu, đích có sẵn, một ứng viên thất bại và toàn bộ ứng viên thất bại. Các archive được xuất đều giải nén bằng 7-Zip gốc và khớp đường dẫn cùng SHA-256. PowerShell 7 cũng được kiểm tra với một tệp Unicode. [EXE trực tiếp](evidence/size-optimization/verification/direct-results.json) · [Windows PowerShell 5.1](evidence/size-optimization/verification/cli-results.json) · [PowerShell 7](evidence/size-optimization/powershell7.txt)
+Mười ca chạy EXE trực tiếp đạt, gồm các đối chiếu archive từng byte cho mặc định PPMd, `-m0=LZMA2`, `-mx=9`, `-mx=0` (`Copy`) và `-md=1m`. Bảy ca trên Windows PowerShell 5.1 đạt, gồm tệp văn bản, thư mục Unicode có đích bên trong nguồn, ZIP, nguồn thiếu, đích có sẵn, một ứng viên thất bại và toàn bộ ứng viên thất bại. Các archive được xuất đều giải nén bằng 7-Zip gốc và khớp đường dẫn cùng SHA-256. PowerShell 7 cũng được kiểm tra với một tệp Unicode. [EXE trực tiếp](evidence/size-optimization/verification/direct-results.json) · [Windows PowerShell 5.1](evidence/size-optimization/verification/cli-results.json) · [PowerShell 7](evidence/size-optimization/powershell7.txt)
 
-`test_compression.py` có thêm cặp ca `original-md` và `patched-md` với `-md=1m` và không có `-m0`. Theo `CMultiMethodProps::SetProperty`, tham số riêng của phương pháp như `-md` tạo phương pháp số 0 với tên rỗng. `SetMainMethod` điền `LZMA2` vào tên rỗng trong vòng lặp trước nhánh đã vá, nên bản vá dùng `LZMA2:20` giống bản gốc. Hai ca này chưa có trong minh chứng đã lưu. Chạy lại `test_compression.py` để ghi kết quả.
+Cặp ca `original-md` và `patched-md` dùng `-md=1m` và không có `-m0`. Theo `CMultiMethodProps::SetProperty`, tham số riêng của phương pháp như `-md` tạo phương pháp số 0 với tên rỗng. `SetMainMethod` điền `LZMA2` vào tên rỗng trong vòng lặp trước nhánh đã vá, nên bản vá bị bỏ qua. Cả hai ca ra `LZMA2:20`, 656.528 byte, archive giống từng byte.
 
 ## Kịch bản trình bày 3–5 phút
 
