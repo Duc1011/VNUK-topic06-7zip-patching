@@ -4,35 +4,36 @@ Giảng viên yêu cầu demo binary patching trên phần mềm thực tế. Nh
 
 Công cụ hiện tại ưu tiên kích thước archive và dùng bản vá PPMd mức 5. Xem `README.md` cho công cụ hiện tại và `legacy-fast3/README.md` cho thí nghiệm ban đầu.
 
-Ưu tiên độ chính xác của project và khả năng trình diễn trước giảng viên. Người dùng đã hoãn phần báo cáo, nên chỉ chỉnh `docs/` hoặc PDF khi có yêu cầu mới về phần đó. `docs/VNUK-Project-Proposal-06-EN.pdf` là đề cương tiếng Anh. Báo cáo cuối kỳ `VNUK-Topic06-Final-Report-EN.pdf` từng được tạo ở workspace Codex cũ và hiện chưa có trong repo. Khi làm tiếp phần báo cáo, giữ bố cục mẫu VNUK và tập trung vào nguyên lý, kỹ thuật binary patching.
+Ưu tiên độ chính xác của project và khả năng trình diễn trước giảng viên. Người dùng đã hoãn phần báo cáo, nên chỉ chỉnh PDF hoặc báo cáo khi có yêu cầu mới về phần đó. `docs/VNUK-Project-Proposal-06-EN.pdf` là đề cương tiếng Anh, `docs/VNUK-Topic06-Final-Report-EN.docx` là báo cáo cuối kỳ.
 
-## Cơ chế bản vá Fast (3)
+## Nguồn sự thật
+1. Quyết định mới của user (luật dùng cho mọi việc ghi vào file này; luật của một phần ghi vào `docs/rules/<Phần>.md`).
+2. Code và minh chứng trong `evidence/`.
+3. `README.md` (công cụ PPMd), `legacy-fast3/README.md` (Fast 3).
+4. `docs/Handover.md`: việc kế tiếp. Đầu session đọc file này.
 
-- Kỹ thuật đã chốt là **in-place instruction replacement with NOP padding**. Điểm vá thuộc hàm khởi tạo `FUN_004777a0`, tại RVA `0x777C8`, file offset `0x76BC8` và VA `0x004777C8` khi image base là `0x00400000`. Vùng thay thế dài 24 byte, với 17 byte thực sự thay đổi.
-- Bản gốc khởi tạo `_level` bằng `0xFFFFFFFF`, biểu thị mức nén chưa được chỉ định. Khi bỏ `-mx`, giá trị này dẫn đến mặc định Normal (5). Bản vá tận dụng `EDX = 0` để gộp bốn lần ghi byte về 0 thành một lần ghi DWORD, dùng khoảng trống để đặt `_level = 3` ở `[RCX+0x28]`, rồi đệm 11 byte `NOP`. 7-Zip đọc `-mx` sau khi khởi tạo, nên tham số được truyền vẫn ghi đè giá trị 3.
+Thư mục là `docs/` chữ thường: Windows không phân biệt hoa thường nên `Docs/` sẽ trùng thư mục này.
 
-## Tệp trong `legacy-fast3/`
+## Chạy (PowerShell, từ thư mục repo)
+- Thiết lập `bin\7za.exe` và `bin\7za-ppmd.exe`: `python .\setup_compression.py` (thêm `--package <đường dẫn 7z2606-extra.7z>` để chạy ngoại tuyến).
+- Nén: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Compress-Topic06.ps1 -Source <nguồn> -Output <đích.7z>`.
+- Kiểm tra: `python .\test_compression.py --evidence-dir .\topic06-<tên>`. Benchmark: `python .\benchmark_compression.py --evidence-dir .\topic06-<tên>`.
+  Thư mục `topic06-*/` và `bin/` nằm trong `.gitignore`.
 
-| Tệp hoặc thư mục | Vai trò |
-| --- | --- |
-| `README.md` | Hướng dẫn demo tự động, vá thủ công bằng x64dbg và kiểm tra headless. |
-| `reproduce.py` | Xác minh bản gốc, tạo hoặc nhận bản vá qua `--patched`, sinh dữ liệu thử 64 MiB và chạy T01–T07. Kết quả mới nằm trong `topic06-*`. |
-| `verify_patch.py` và `topic06.1337` | Đối chiếu bản vá theo byte. Tệp `.1337` cũng dùng để nhập bản vá nhanh trong x64dbg. |
-| `x64dbg-apply-template.txt` và `x64dbg-handler-template.txt` | Mẫu lệnh headless để ráp và xuất byte vá, rồi kiểm tra giá trị `_level` khi chạy. |
-| `tools/Topic06Ghidra.java` | Trích disassembly và mã giả bằng Ghidra headless. |
-| `tools/Get-Topic06Hashes.ps1` và `tools/Run-HandlerChecks.ps1` | Đối chiếu SHA-256 trong PowerShell và chạy bốn ca x64dbg headless. |
-| `evidence/` | Kết quả T01–T07 và log, báo cáo đối chiếu byte, SHA-256 PowerShell, phân tích Ghidra, log debugger và ảnh GUI trước/sau. |
+## Đổi X thì nhớ Y
+- SHA-256 của `7za-ppmd.exe` ghi ở 3 chỗ: `PATCHED_SHA` trong `setup_compression.py`, `Compress-Topic06.ps1` và bảng SHA-256 trong `README.md`. SHA-256 của EXE gốc và gói nằm ở `topic06_common.py`, `Compress-Topic06.ps1` và `README.md`.
+- Byte vá (`BEFORE`/`AFTER`, RVA `0x78339`) trong `setup_compression.py` phải khớp `x64dbg-ppmd-template.txt`, `topic06-ppmd.1337`, khối disassembly và các bước x64dbg GUI trong `README.md`.
+- Chạy lại benchmark thì cập nhật bảng số liệu và phần trăm trong `README.md` theo `results.json` mới.
+  Mẫu ZIP sinh ra khác SHA-256 giữa Python 3.13.1 và 3.14.10 (đo 2026-12-02), nên số PPMd của ZIP đổi theo bản Python.
 
-## Tiêu chí demo và lần xác minh gần nhất trong chat cũ
-
-- T01 (gốc, mặc định) trùng T03 (gốc, `-mx=5`). T04 (vá, mặc định) trùng T02 (gốc, `-mx=3`) từng byte. T05 (vá, `-mx=5`) trùng T03. T06 (vá, `-mx=0`) dùng `Copy`. T07 dùng EXE gốc để kiểm tra và giải nén T04, rồi đối chiếu SHA-256 với `input.txt`.
-- Với dữ liệu thử đã lưu, mức 3 cho `LZMA2:22` và 3.578.912 byte, mức 5 cho `LZMA2:25` và 3.290.062 byte. Thực nghiệm đo kích thước, phương thức nén, SHA-256 và tính toàn vẹn. Thời gian nén chưa được đo.
-- Hai lỗi đã sửa ở commit `156e2fd`. Trong x64dbg 2026.05.27, bước đệm của demo GUI dùng `Binary → Fill...` trong Dump với hex `90`, rồi lưu EXE qua `File → Patch file`. `Run-HandlerChecks.ps1` trả 0 khi cả bốn ca đạt, mỗi ca có `FINAL status=pass asserts=2` và tiến trình thoát với mã 0. Bốn giá trị `_level` mong đợi lần lượt là `FFFFFFFF`, `3`, `5`, `0`.
-- Lần xác minh cuối trong chat cũ ghi nhận T01–T07 đạt 7/7 và x64dbg headless đạt 4/4. Truyền EXE gốc vào `-Patched` làm ca `patched-default` thất bại và trả mã 1. Các tình huống mô phỏng timeout, thiếu dòng `FINAL`, sai số assertion hoặc debugger trả mã lỗi cũng được phát hiện.
-- Lần đó đã chạy lại 7-Zip, đối chiếu SHA-256 bằng PowerShell và chạy x64dbg headless. Phần Ghidra 12.2 PUBLIC và x64dbg GUI được đối chiếu từ minh chứng đã lưu. Chat cũ ghi nhận 65 địa chỉ Ghidra khớp với EXE gốc và hai đoạn disassembly khớp `objdump`. README mô tả cả demo tự động và thao tác GUI để tập trước khi trình diễn trực tiếp.
+## Mục lục `docs/rules/`
+| File | Đọc trước khi đụng vào |
+|---|---|
+| `docs/rules/Legacy-Fast3.md` | `legacy-fast3/` (thí nghiệm Fast 3) |
 
 ## Git và nguồn trao đổi
 
-Workspace hiện là repo `malware_project`, với remote `Duc1011/VNUK-topic06-7zip-patching`. Khi lưu ghi chú này, nhánh đang mở là `topic06-complete`, theo dõi `origin/topic06-complete`, ở commit `156e2fd`. Theo chat cũ, repo được đặt Private vì PDF có thông tin sinh viên. Ruleset `Protect main` đã được lưu, và GitHub lúc đó báo gói hiện tại chưa thực thi ruleset trên repo Private. Khi tiếp tục công việc, chỉ commit hoặc push theo yêu cầu của người dùng.
+Remote `Duc1011/VNUK-topic06-7zip-patching`, nhánh chính `main`. Repo đang **Public** (user xác nhận 2026-12-02): mọi thứ push lên đều công khai, kể cả tên và MSSV trong PDF/báo cáo, đường dẫn máy trong log và email trong commit.
+Ruleset `Protect main` đang active (chặn xoá, chặn force-push, bắt buộc pull request, không ai bypass): đưa thay đổi vào `main` qua pull request.
 
 Nguồn lịch sử: [Đọc nội dung link ChatGPT](https://chatgpt.com/s/cx_6b05432f8c308191969ecdc27a6bb1db) và [Sửa báo cáo patching](https://chatgpt.com/share/6b008fad-3b2c-83ec-967e-fa2f6dd3fb08).

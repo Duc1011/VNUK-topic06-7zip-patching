@@ -2,3 +2,4 @@ __pycache__/
 *.py[cod]
 topic06-*/
 /bin/
+.claude/settings.local.json

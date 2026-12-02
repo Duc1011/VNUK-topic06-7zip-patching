@@ -22,10 +22,14 @@ def verify_direct(lab, logs, original, patched, source):
         "original-ppmd5": (original, ["-m0=PPMd", "-mx=5"]),
         "original-ppmd9": (original, ["-m0=PPMd", "-mx=9"]),
         "original-copy": (original, ["-mx=0"]),
+        # A method parameter without -m0 creates method slot 0 with an empty name. SetMainMethod
+        # fills that name with LZMA2 before the patched empty-list branch, so the patch is bypassed.
+        "original-md": (original, ["-md=1m"]),
         "patched-default": (patched, []),
         "patched-m0": (patched, ["-m0=LZMA2"]),
         "patched-mx": (patched, ["-mx=9"]),
         "patched-copy": (patched, ["-mx=0"]),
+        "patched-md": (patched, ["-md=1m"]),
     }
     rows = {name: measure(lab, logs, original, source, name, exe, options, expected)
             for name, (exe, options) in configs.items()}
@@ -34,6 +38,7 @@ def verify_direct(lab, logs, original, patched, source):
         "patched-m0": ("original-default", "LZMA2"),
         "patched-mx": ("original-ppmd9", "PPMD"),
         "patched-copy": ("original-copy", "Copy"),
+        "patched-md": ("original-md", "LZMA2:20"),
     }
     for name, (reference, method) in pairs.items():
         row = rows[name]
