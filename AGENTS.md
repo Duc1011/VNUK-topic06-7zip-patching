@@ -36,3 +36,8 @@ Công cụ hiện tại ưu tiên kích thước archive và dùng bản vá PPM
 Workspace hiện là repo `malware_project`, với remote `Duc1011/VNUK-topic06-7zip-patching`. Khi lưu ghi chú này, nhánh đang mở là `topic06-complete`, theo dõi `origin/topic06-complete`, ở commit `156e2fd`. Theo chat cũ, repo được đặt Private vì PDF có thông tin sinh viên. Ruleset `Protect main` đã được lưu, và GitHub lúc đó báo gói hiện tại chưa thực thi ruleset trên repo Private. Khi tiếp tục công việc, chỉ commit hoặc push theo yêu cầu của người dùng.
 
 Nguồn lịch sử: [Đọc nội dung link ChatGPT](https://chatgpt.com/s/cx_6b05432f8c308191969ecdc27a6bb1db) và [Sửa báo cáo patching](https://chatgpt.com/share/6b008fad-3b2c-83ec-967e-fa2f6dd3fb08).
+
+## Tài liệu ôn bảo vệ và cách hướng dẫn
+
+- Tài liệu tham chiếu cho các câu hỏi ôn bảo vệ Topic 06 nằm ở `VNUK-Topic06-Tai-lieu-on-bao-ve.docx` trong thư mục gốc. Khi cần số liệu hoặc địa chỉ, đối chiếu minh chứng tương ứng trong dự án.
+- Khi người dùng hỏi để học, trả lời bằng tiếng Việt như một người thầy hướng dẫn học sinh. Giải thích ý chính trước, định nghĩa thuật ngữ bằng lời dễ hiểu, rồi dẫn từng bước qua ví dụ từ đề tài. Dùng câu hỏi tự kiểm tra khi phù hợp.
