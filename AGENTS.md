@@ -37,3 +37,8 @@ Remote `Duc1011/VNUK-topic06-7zip-patching`, nhánh chính `main`. Repo đang **
 Ruleset `Protect main` đang active (chặn xoá, chặn force-push, bắt buộc pull request, không ai bypass): đưa thay đổi vào `main` qua pull request.
 
 Nguồn lịch sử: [Đọc nội dung link ChatGPT](https://chatgpt.com/s/cx_6b05432f8c308191969ecdc27a6bb1db) và [Sửa báo cáo patching](https://chatgpt.com/share/6b008fad-3b2c-83ec-967e-fa2f6dd3fb08).
+
+## Tài liệu ôn bảo vệ và cách hướng dẫn
+
+- Tài liệu tham chiếu cho các câu hỏi ôn bảo vệ Topic 06 nằm ở `VNUK-Topic06-Tai-lieu-on-bao-ve.docx` trong thư mục gốc. Khi cần số liệu hoặc địa chỉ, đối chiếu minh chứng tương ứng trong dự án.
+- Khi người dùng hỏi để học, trả lời bằng tiếng Việt như một người thầy hướng dẫn học sinh. Giải thích ý chính trước, định nghĩa thuật ngữ bằng lời dễ hiểu, rồi dẫn từng bước qua ví dụ từ đề tài. Dùng câu hỏi tự kiểm tra khi phù hợp.
