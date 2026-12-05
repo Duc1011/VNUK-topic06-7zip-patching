@@ -3,3 +3,5 @@ __pycache__/
 topic06-*/
 /bin/
 .claude/settings.local.json
+/7za-ppmd-gui.exe
+/7za-ppmd-import.exe

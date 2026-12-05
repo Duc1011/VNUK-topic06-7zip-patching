@@ -114,7 +114,7 @@ Dùng **x64dbg `2026.05.27`** (`release\x64\x64dbg.exe`) trên `bin\7za.exe`.
 
 Nạp nhanh khi demo: mở `bin\7za.exe`, vào **File → Patch file**, bấm **Import**, chọn `topic06-ppmd.1337`, xem lại `7za.exe:$78339` rồi bấm **Patch File**. Tệp `.1337` chứa đúng 9 byte trên. Áp các byte này lên EXE gốc cho ra SHA-256 của `7za-ppmd.exe`.
 
-Lưu ảnh vào `evidence/size-optimization/` với tên `x64dbg-gui-before.png`, `x64dbg-gui-after.png` và `x64dbg-gui-patches.png`. Các bước GUI và lệnh Import chưa được chạy lại trên bản PPMd; minh chứng debugger hiện có là log headless.
+Bản vá tay trong x64dbg GUI và bản Import `topic06-ppmd.1337` đều có SHA-256 trùng `bin/7za-ppmd.exe`. `fc /b` xác nhận từng byte giống nhau. Bản vá tay nén thử một thư mục văn bản và 7-Zip gốc đọc được `Method = PPMD`. [Ảnh trước vá](evidence/size-optimization/x64dbg-gui-before.png) · [Ảnh sau vá](evidence/size-optimization/x64dbg-gui-after.png) · [Bảng 9 byte vá](evidence/size-optimization/x64dbg-gui-patches.png) · [Log kiểm chứng](evidence/size-optimization/x64dbg-gui-verify.txt)
 
 ## Kiểm thử lại
 

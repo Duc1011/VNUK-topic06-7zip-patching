@@ -1,0 +1,81 @@
+VNUK Topic 06 — x64dbg GUI and .1337 import verification
+
+Get-FileHash -Algorithm SHA256 -LiteralPath 7za-ppmd-gui.exe,7za-ppmd-import.exe,bin/7za-ppmd.exe
+1cb1b0b4546dc11598a2ea3a22a639e475c2d33b8f7b8a94e304a3a18faa6b19  7za-ppmd-gui.exe
+1cb1b0b4546dc11598a2ea3a22a639e475c2d33b8f7b8a94e304a3a18faa6b19  7za-ppmd-import.exe
+1cb1b0b4546dc11598a2ea3a22a639e475c2d33b8f7b8a94e304a3a18faa6b19  bin\7za-ppmd.exe
+
+fc.exe /b 7za-ppmd-gui.exe bin/7za-ppmd.exe
+Comparing files 7za-ppmd-gui.exe and BIN/7ZA-PPMD.EXE
+FC: no differences encountered
+
+Exit code: 0
+
+fc.exe /b 7za-ppmd-import.exe bin/7za-ppmd.exe
+Comparing files 7za-ppmd-import.exe and BIN/7ZA-PPMD.EXE
+FC: no differences encountered
+
+Exit code: 0
+
+.\7za-ppmd-gui.exe a -t7z -mmt=1 topic06-x64dbg-gui-review/x64dbg-gui-smoke.7z topic06-x64dbg-gui-review/sample-text
+
+7-Zip (a) 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06
+
+Scanning the drive:
+1 folder, 1 file, 4866 bytes (5 KiB)
+
+Creating archive: topic06-x64dbg-gui-review/x64dbg-gui-smoke.7z
+
+Add new data to archive: 1 folder, 1 file, 4866 bytes (5 KiB)
+
+
+Files read from disk: 1
+Archive size: 272 bytes (1 KiB)
+Everything is Ok
+Exit code: 0
+
+.\bin\7za.exe l -slt topic06-x64dbg-gui-review/x64dbg-gui-smoke.7z
+
+7-Zip (a) 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06
+
+Scanning the drive for archives:
+1 file, 272 bytes (1 KiB)
+
+Listing archive: topic06-x64dbg-gui-review\x64dbg-gui-smoke.7z
+
+--
+Path = topic06-x64dbg-gui-review\x64dbg-gui-smoke.7z
+Type = 7z
+Physical Size = 272
+Headers Size = 213
+Method = PPMD
+Solid = -
+Blocks = 1
+
+----------
+Path = topic06-x64dbg-gui-review\sample-text
+Size = 0
+Packed Size = 0
+Modified = 2026-12-05 11:57:24.6747105
+Attributes = D
+CRC = 
+Encrypted = -
+Method = 
+Block = 
+
+Path = topic06-x64dbg-gui-review\sample-text\sample.txt
+Size = 4866
+Packed Size = 59
+Modified = 2026-12-05 11:57:24.6767243
+Attributes = A
+CRC = 20E44AFB
+Encrypted = -
+Method = PPMD:o6:mem17
+Block = 0
+
+Exit code: 0
+
+GUI screenshot review
+x64dbg-gui-before.png: RVA 0x78339 displays 8D 53 05 / 83 F9 FF / 0F 44 CA (lea, cmp, cmove).
+x64dbg-gui-after.png: 4C 8D 2D A0 4E 08 00 loads the PPMD string, followed by 90 / 90 at RVAs 0x78340 and 0x78341.
+x64dbg-gui-patches.png: nine original/new byte pairs match topic06-ppmd.1337, including 44->90 and CA->90.
