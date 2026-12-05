@@ -50,9 +50,11 @@ Chọn **PPMd mức 5** cho EXE vì bộ văn bản/log mục tiêu giảm **292
 
 **Vì sao PPMd lúc thắng, lúc thua.** LZMA2 thay đoạn đã gặp bằng tham chiếu (vị trí, độ dài) trong từ điển, ở mức 5 tối đa 32 MiB (`LZMA2:25`). PPMd đoán byte kế tiếp từ các byte vừa đọc. Mức 5 dùng ngữ cảnh 6 byte và 16 MiB bộ nhớ (`PPMD:o6:mem24`), mức 9 dùng 32 byte và 256 MiB (`PPMD:o32:mem28`), theo `l -slt` trong log benchmark.
 
-- `input.txt` 64 MiB được ghép ngẫu nhiên từ đúng 10.000 dòng cố định (`generate_input` trong `topic06_common.py`), nên mọi dòng đều lặp nguyên vẹn. LZMA2 thay cả dòng bằng một tham chiếu. PPMd mức 5 chỉ thấy 6 byte, không nhận ra dòng đang lặp và phải đoán từng chữ số. PPMd mức 9 thấy 32 byte, đủ nhận ra dòng, nên nhỏ hơn cả LZMA2.
-- Thư mục log có các dòng cùng cấu trúc nhưng khác số ngẫu nhiên, nên ít đoạn trùng dài. Ngữ cảnh ngắn như `INFO worker=` lại dễ đoán, nên PPMd mức 5 thắng.
-- Mẫu ZIP chứa dữ liệu đã nén, gần như ngẫu nhiên. LZMA2 có khối không nén nên giữ gần nguyên kích thước. PPMd vẫn mã hóa từng byte nên lớn hơn khoảng 2,5%.
+- `input.txt` 64 MiB được ghép ngẫu nhiên từ đúng 10.000 dòng cố định (`generate_input` trong `topic06_common.py`). Một giả thuyết là các dòng lặp nguyên vẹn thuận lợi cho cơ chế tham chiếu của LZMA2. Với PPMd, ngữ cảnh 32 byte ở mức 9 có thể giúp phân biệt các bản ghi tốt hơn ngữ cảnh 6 byte ở mức 5, góp phần giải thích vì sao mức 9 cho archive nhỏ hơn cả LZMA2.
+- Các dòng log có chung cấu trúc và chứa các số ngẫu nhiên. Nhóm giả thuyết ngữ cảnh ngắn quanh đoạn như `INFO worker=` đủ để dự đoán nhiều phần của dòng, góp phần giải thích vì sao PPMd mức 5 cho archive nhỏ nhất trên bộ log.
+- Mẫu ZIP chứa dữ liệu đã nén. Archive PPMd mức 5 lớn hơn mặc định LZMA2 khoảng 2,5%. Một giả thuyết là LZMA2 đã lưu nguyên một phần dữ liệu trong các khối không nén.
+
+Benchmark so sánh các cấu hình hoàn chỉnh. Nhóm chưa tách riêng ảnh hưởng của độ dài ngữ cảnh, bộ nhớ mô hình và các tham số khác.
 
 **Thời gian chỉ đo một lần mỗi ca.** `Mặc định` và `-m0=LZMA2 -mx=5` trên tệp 64 MiB tạo archive giống nhau từng byte nhưng đo được 28,7564 và 33,5633 giây, lệch khoảng 17%. Chỉ nên kết luận khi chênh lệch lớn hơn nhiều mức này, ví dụ PPMd mức 5 so với LZMA2 trên tệp 64 MiB.
 
