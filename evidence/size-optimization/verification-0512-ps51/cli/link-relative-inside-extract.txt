@@ -1,0 +1,26 @@
+C:\Users\ADMIN\Downloads\Programs\malware_project\bin\7za.exe x -sccUTF-8 -oC:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-wnsz02ua\restore-c0jxm6rm -- "C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-wnsz02ua\Kết quả nén\Tương đối.7z"
+Exit code: 0
+Elapsed seconds: 0.0209
+
+
+7-Zip (a) 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06
+
+Scanning the drive for archives:
+1 file, 322 bytes (1 KiB)
+
+Extracting archive: C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-wnsz02ua\Kết quả nén\Tương đối.7z
+--
+Path = C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-wnsz02ua\Kết quả nén\Tương đối.7z
+Type = 7z
+Physical Size = 322
+Headers Size = 245
+Method = PPMD
+Solid = +
+Blocks = 1
+
+Everything is Ok
+
+Folders: 1
+Files: 3
+Size:       117
+Compressed: 322

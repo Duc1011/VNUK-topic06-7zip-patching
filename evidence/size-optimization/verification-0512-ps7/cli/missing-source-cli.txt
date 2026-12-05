@@ -1,0 +1,5 @@
+C:\Users\ADMIN\AppData\Local\Microsoft\WindowsApps\pwsh.exe -NoProfile -ExecutionPolicy Bypass -File C:\Users\ADMIN\Downloads\Programs\malware_project\Compress-Topic06.ps1 -Source "C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-3c0k9lls\Không tồn tại.txt" -Output "C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-3c0k9lls\Kết quả nén\Missing.7z" -BinaryDirectory C:\Users\ADMIN\Downloads\Programs\malware_project\bin
+Exit code: 1
+Elapsed seconds: 0.3864
+
+Error: Source file or directory does not exist: C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-3c0k9lls\Không tồn tại.txt

@@ -1,0 +1,5 @@
+C:\Users\ADMIN\AppData\Local\Microsoft\WindowsApps\pwsh.exe -NoProfile -ExecutionPolicy Bypass -File C:\Users\ADMIN\Downloads\Programs\malware_project\Compress-Topic06.ps1 -Source "C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-3c0k9lls\@ Bản ghi 64 MiB.txt" -Output "C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-3c0k9lls\Kết quả nén\Existing.7z" -BinaryDirectory C:\Users\ADMIN\Downloads\Programs\malware_project\bin
+Exit code: 1
+Elapsed seconds: 0.399
+
+Error: Output already exists: C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-3c0k9lls\Kết quả nén\Existing.7z
