@@ -1,0 +1,18 @@
+C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Users\ADMIN\Downloads\Programs\malware_project\Compress-Topic06.ps1 -Source "C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-7550inmp\Liên kết\Tương đối hợp lệ" -Output "C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-7550inmp\Kết quả nén\Tương đối.7z" -BinaryDirectory C:\Users\ADMIN\Downloads\Programs\malware_project\bin
+Exit code: 0
+Elapsed seconds: 1.4475
+
+Trying Original default...
+Trying Patched default...
+Trying PPMd Ultra...
+
+Candidate        Method   Bytes Check
+---------        ------   ----- -----
+Original default LZMA2:12   336 PASS 
+Patched default  PPMD       323 PASS 
+PPMd Ultra       PPMD       323 PASS 
+
+
+Selected Patched default (323 bytes): smallest of the successful candidates (tie resolved in candidate order).
+Reduction vs. original default: 13 bytes (3.87%).
+Archive: C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-7550inmp\Kết quả nén\Tương đối.7z

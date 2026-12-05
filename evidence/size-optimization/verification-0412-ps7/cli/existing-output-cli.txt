@@ -1,0 +1,5 @@
+"C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1204-27-0_26.1204.27.0_x64__3k8sg7r9htsxt\dependencies\native\powershell\pwsh.exe" -NoProfile -ExecutionPolicy Bypass -File C:\Users\ADMIN\Downloads\Programs\malware_project\Compress-Topic06.ps1 -Source "C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-s5xi1wbk\@ Bản ghi 64 MiB.txt" -Output "C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-s5xi1wbk\Kết quả nén\Existing.7z" -BinaryDirectory C:\Users\ADMIN\Downloads\Programs\malware_project\bin
+Exit code: 1
+Elapsed seconds: 0.9907
+
+Error: Output already exists: C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-s5xi1wbk\Kết quả nén\Existing.7z

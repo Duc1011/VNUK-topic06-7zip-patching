@@ -1,0 +1,7 @@
+> powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\ADMIN\Downloads\Programs\malware_project\Compress-Topic06.ps1 -Source C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-xac-minh-0412-thu\junctions\root-link.txt -Output C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-xac-minh-0412-thu\junctions\root-powershell.7z
+Exit code: 1
+Error: Source is a SymbolicLink to C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-xac-minh-0412-thu\junctions\source\target\data.txt. Pass the real file or directory instead.
+
+> pwsh -NoProfile -ExecutionPolicy Bypass -File C:\Users\ADMIN\Downloads\Programs\malware_project\Compress-Topic06.ps1 -Source C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-xac-minh-0412-thu\junctions\root-link.txt -Output C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-xac-minh-0412-thu\junctions\root-pwsh.7z
+Exit code: 1
+Error: Source is a SymbolicLink to C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-xac-minh-0412-thu\junctions\source\target\data.txt. Pass the real file or directory instead.
