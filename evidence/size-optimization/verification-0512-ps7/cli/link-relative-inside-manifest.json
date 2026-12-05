@@ -1,0 +1,15 @@
+{
+  "matches": true,
+  "source": {
+    "Tương đối hợp lệ": null,
+    "Tương đối hợp lệ/Ghi chú.txt": "24920de6840d064dc9b2ed5379ef00e40fe2d1cc8e860c40a2a1212da62f214c",
+    "Tương đối hợp lệ/inside link.txt": "fd95ef2f47b6e5a6b7490772e0ede8352b913ff604f4e988f022d7589eb4e156",
+    "Tương đối hợp lệ/target.txt": "fd95ef2f47b6e5a6b7490772e0ede8352b913ff604f4e988f022d7589eb4e156"
+  },
+  "extracted": {
+    "Tương đối hợp lệ": null,
+    "Tương đối hợp lệ/Ghi chú.txt": "24920de6840d064dc9b2ed5379ef00e40fe2d1cc8e860c40a2a1212da62f214c",
+    "Tương đối hợp lệ/inside link.txt": "fd95ef2f47b6e5a6b7490772e0ede8352b913ff604f4e988f022d7589eb4e156",
+    "Tương đối hợp lệ/target.txt": "fd95ef2f47b6e5a6b7490772e0ede8352b913ff604f4e988f022d7589eb4e156"
+  }
+}

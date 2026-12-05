@@ -132,9 +132,9 @@ Lượt kiểm thử trong `evidence/size-optimization/verification/` chạy tr�
 
 Cặp ca `original-md` và `patched-md` dùng `-md=1m` và không có `-m0`. Theo `CMultiMethodProps::SetProperty`, tham số riêng của phương pháp như `-md` tạo phương pháp số 0 với tên rỗng. `SetMainMethod` điền `LZMA2` vào tên rỗng trong vòng lặp trước nhánh đã vá, nên bản vá bị bỏ qua. Cả hai ca ra `LZMA2:20`, 656.528 byte, archive giống từng byte.
 
-Sau khi gộp nhánh, `test_compression.py` chứa cả hai phần (10 ca EXE trực tiếp và 11 ca CLI). Bộ gộp này chưa có lượt chạy lưu trong minh chứng.
+Lượt kiểm thử ngày **05/12/2026** chạy bộ đã gộp cả hai phần và đạt **10/10 ca EXE trực tiếp và 11/11 ca CLI** trên cả Windows PowerShell 5.1 và PowerShell 7.7.0. [Windows PowerShell 5.1](evidence/size-optimization/verification-0512-ps51/) · [PowerShell 7](evidence/size-optimization/verification-0512-ps7/)
 
-Tạo symlink trên Windows cần Developer Mode hoặc shell quản trị. Để chạy bằng PowerShell 7, thêm `--powershell "C:\Program Files\PowerShell\7\pwsh.exe"`. Nếu cài PowerShell 7 ở vị trí khác, lấy đường dẫn bằng `(Get-Command pwsh.exe).Source`.
+Tạo symlink trên Windows cần Developer Mode hoặc shell quản trị. Để chạy bằng PowerShell 7, thêm `--powershell "C:\Program Files\PowerShell\7\pwsh.exe"`. Nếu cài PowerShell 7 ở vị trí khác, lấy đường dẫn bằng `where.exe pwsh`. Bản cài qua winget có thể chỉ có lối tắt trong `%LOCALAPPDATA%\Microsoft\WindowsApps\pwsh.exe`; truyền đúng đường dẫn đó cho `--powershell`.
 
 ## Kịch bản trình bày 3–5 phút
 

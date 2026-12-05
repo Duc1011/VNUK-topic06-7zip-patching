@@ -1,0 +1,6 @@
+C:\Users\ADMIN\AppData\Local\Microsoft\WindowsApps\pwsh.exe -NoProfile -ExecutionPolicy Bypass -File C:\Users\ADMIN\Downloads\Programs\malware_project\Compress-Topic06.ps1 -Source "C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-3c0k9lls\Liên kết\Tuyệt đối vào trong" -Output "C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-3c0k9lls\Kết quả nén\Tuyệt đối vào trong.7z" -BinaryDirectory C:\Users\ADMIN\Downloads\Programs\malware_project\bin
+Exit code: 1
+Elapsed seconds: 0.8011
+
+Error: Source contains links with absolute targets or targets outside the source. Replace them with the real files or with relative links inside the source:
+  absolute inside link.txt -> C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-3c0k9lls\Liên kết\Tuyệt đối vào trong\target.txt (absolute SymbolicLink)
