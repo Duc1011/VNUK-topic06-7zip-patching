@@ -1,0 +1,9 @@
+> powershell -NoProfile -ExecutionPolicy Bypass -File .\Compress-Topic06.ps1 -Source C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-xac-minh-0412-thu\absolute-inside\source -Output C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-xac-minh-0412-thu\absolute-inside\rejected.7z
+Exit code: 1
+
+Error: Source contains links with absolute targets or targets outside the source. Replace them with the real files or with relative links inside the source:
+  absolute-link.txt -> C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-xac-minh-0412-thu\absolute-inside\source\target.txt (absolute SymbolicLink)
+
+Report entries: 1 / 1
+Output exists: False
+New temporary paths: []

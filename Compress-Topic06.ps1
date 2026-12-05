@@ -68,6 +68,60 @@ function New-CandidateDirectory([string[]]$Parents, [string]$SourceDirectory) {
     throw "Cannot create a work directory outside the source. $($errors -join ' ')"
 }
 
+function Get-NormalizedPath([string]$Path) {
+    # Remove Win32 namespace prefixes so logical and final paths compare as plain paths.
+    if ($Path.StartsWith('\\?\UNC\')) { $Path = '\\' + $Path.Substring(8) }
+    elseif ($Path.StartsWith('\\?\') -or $Path.StartsWith('\??\')) { $Path = $Path.Substring(4) }
+    return [IO.Path]::GetFullPath($Path).TrimEnd('\')
+}
+
+function Test-PathInside([string]$Path, [string[]]$Roots) {
+    foreach ($root in $Roots) {
+        if ($Path.Equals($root, [StringComparison]::OrdinalIgnoreCase) -or
+            $Path.StartsWith($root + '\', [StringComparison]::OrdinalIgnoreCase)) { return $true }
+    }
+    return $false
+}
+
+function Get-LinkInfo([string]$Path) {
+    # Symbolic links and junctions only. Other reparse points (for example cloud placeholders) are ordinary data.
+    $linked = Get-Item -LiteralPath $Path -Force
+    if (@('SymbolicLink', 'Junction') -notcontains [string]$linked.LinkType) { return $null }
+    [pscustomobject]@{ Type = [string]$linked.LinkType; Target = [string](@($linked.Target) | Select-Object -First 1) }
+}
+
+function Find-UnsupportedLinks([IO.DirectoryInfo]$Root, [string[]]$Roots) {
+    # 7-Zip stores links as links (-snl). Only relative targets inside the source can be relocated.
+    $problems = New-Object 'System.Collections.Generic.List[string]'
+    $base = $Root.FullName.TrimEnd('\')
+    $pending = New-Object 'System.Collections.Generic.Stack[IO.DirectoryInfo]'
+    $pending.Push($Root)
+    while ($pending.Count -gt 0) {
+        $directory = $pending.Pop()
+        foreach ($child in $directory.EnumerateFileSystemInfos()) {
+            $link = $null
+            if ($child.Attributes -band [IO.FileAttributes]::ReparsePoint) { $link = Get-LinkInfo $child.FullName }
+            if ($null -eq $link) {
+                if ($child -is [IO.DirectoryInfo]) { $pending.Push($child) }
+                continue
+            }
+            # Never descend into a link; check where it points instead.
+            $relative = $child.FullName.Substring($base.Length).TrimStart('\')
+            $kind = if ([IO.Path]::IsPathRooted($link.Target)) { 'absolute' } else { 'relative' }
+            if ($kind -eq 'relative') {
+                try {
+                    $resolved = Get-NormalizedPath (Join-Path $directory.FullName $link.Target)
+                    if ($link.Target -and (Test-PathInside $resolved $Roots)) { continue }
+                } catch {
+                    # Reject relative targets that cannot be resolved to a path.
+                }
+            }
+            $problems.Add("$relative -> $($link.Target) ($kind $($link.Type))")
+        }
+    }
+    return ,$problems
+}
+
 function Invoke-7Zip([string]$Executable, [string[]]$ArgumentList) {
     # Capture text and the real native exit code on Windows PowerShell and PowerShell 7.
     $ErrorActionPreference = 'Continue'
@@ -133,6 +187,13 @@ try {
         @{ Name = 'PPMd Ultra'; Exe = $original; Switches = @('-m0=PPMd', '-mx=9') }
     )
 
+    if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+        $sourceLink = Get-LinkInfo $item.FullName
+        if ($sourceLink) {
+            throw "Source is a $($sourceLink.Type) to $($sourceLink.Target). Pass the real file or directory instead."
+        }
+    }
+
     $sourceDirectory = $null
     $sourceParent = $item.DirectoryName
     $entry = '.\' + $item.Name
@@ -145,6 +206,15 @@ try {
         } else {
             $sourceParent = $item.FullName
             $entry = '.'
+        }
+    }
+    if ($item.PSIsContainer) {
+        $roots = @((Get-NormalizedPath $item.FullName), (Get-NormalizedPath $sourceDirectory)) | Select-Object -Unique
+        $unsupportedLinks = Find-UnsupportedLinks ([IO.DirectoryInfo]::new($item.FullName)) $roots
+        if ($unsupportedLinks.Count -gt 0) {
+            $details = $unsupportedLinks | ForEach-Object { "  $_" }
+            throw ("Source contains links with absolute targets or targets outside the source. " +
+                "Replace them with the real files or with relative links inside the source:`n" + ($details -join "`n"))
         }
     }
     $workspaceDirectory = New-CandidateDirectory $workParents $sourceDirectory

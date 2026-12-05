@@ -100,7 +100,8 @@ def verify_cli(lab, logs, original, fixtures, powershell, binaries):
     prefix = [powershell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", HERE / "Compress-Topic06.ps1"]
     rows = {}
 
-    def check_case(name, source, output, expected_winner=None, expected_error=None, inject=False):
+    def check_case(name, source, output, expected_winner=None, expected_error=None, inject=False,
+                   expected_detail=None, link_check=None):
         prior = sha256(output) if output.is_file() else None
         expected = manifest(source) if source.exists() and name != "all-fail-locked" else None
         command = [*prefix, "-Source", source, "-Output", output, "-BinaryDirectory", binaries]
@@ -116,14 +117,26 @@ def verify_cli(lab, logs, original, fixtures, powershell, binaries):
         if expected_error:
             row.update(expected_message=expected_error, message_found=expected_error in text,
                        destination_untouched=sha256(output) == prior if prior else not output.exists())
-            row["verified"] = code != 0 and row["message_found"] and row["destination_untouched"] and not leftovers
+            if expected_detail:
+                row.update(expected_detail=expected_detail, detail_found=expected_detail in text)
+            row["verified"] = (code == 1 and row["message_found"] and row["destination_untouched"] and
+                               not leftovers and row.get("detail_found", True))
         elif code == 0 and output.is_file():
             with tempfile.TemporaryDirectory(prefix="restore-", dir=lab) as extracted_dir:
                 extracted = Path(extracted_dir)
                 result, _ = run_command([original, "x", "-sccUTF-8", f"-o{extracted}", "--", output],
                                         lab, logs / f"{name}-extract.txt")
                 restored = extracted / source.name
-                actual = manifest(restored) if restored.exists() else {}
+                try:
+                    actual = manifest(restored) if restored.exists() else {}
+                except OSError:
+                    actual = {}  # For example a restored link whose target is missing.
+                if link_check:
+                    link_name, link_target = link_check
+                    restored_link = restored / link_name
+                    restored_target = os.readlink(restored_link) if restored_link.is_symlink() else None
+                    row.update(restored_link_target=restored_target,
+                               link_preserved=restored_target == link_target and restored_link.exists())
                 source_after = manifest(source)
                 if source.is_dir() and output.is_relative_to(source):
                     source_after.pop(output.relative_to(source.parent).as_posix(), None)
@@ -131,16 +144,19 @@ def verify_cli(lab, logs, original, fixtures, powershell, binaries):
                 write_json(logs / f"{name}-manifest.json", {"matches": match, "source": expected, "extracted": actual})
             sizes = {label: int(count) for label, count in re.findall(
                 r"(?m)^(Original default|Patched default|PPMd Ultra)\s+\S+\s+(\d+)\s+PASS\s*$", text)}
+            selected = re.search(r"Selected (Original default|Patched default|PPMd Ultra) \(", text)
+            winner = selected.group(1) if selected else None
             match = match and result.returncode == 0
-            row.update(winner=expected_winner, archive_bytes=output.stat().st_size, candidates=sizes,
+            row.update(winner=winner, archive_bytes=output.stat().st_size, candidates=sizes,
                        baseline_bytes=sizes.get("Original default"), extract_exit_code=result.returncode,
                        paths_and_sha256_match=match, source_unchanged=source_after == expected,
                        candidate_failure_observed=inject and bool(re.search(r"Patched default\s+-\s+Create failed \([1-9]\d*\)", text)))
             row["verified"] = (match and row["source_unchanged"] and not leftovers and
-                               f"Selected {expected_winner} (" in text and
+                               winner is not None and (expected_winner is None or winner == expected_winner) and
                                len(sizes) == (2 if inject else 3) and
-                               row["archive_bytes"] == sizes[expected_winner] == min(sizes.values()) and
-                               (not inject or row["candidate_failure_observed"]))
+                               row["archive_bytes"] == sizes.get(winner) == min(sizes.values()) and
+                               (not inject or row["candidate_failure_observed"]) and
+                               row.get("link_preserved", True))
         else:
             row["verified"] = False
         rows[name] = row
@@ -165,7 +181,45 @@ def verify_cli(lab, logs, original, fixtures, powershell, binaries):
     locked.write_bytes(b"contents held with an exclusive sharing mode")
     with exclusive_read_lock(locked):
         check_case("all-fail-locked", locked, outputs / "Locked.7z", expected_error="No valid archive")
+    check_link_cases(lab, outputs, rows, check_case)
     return rows
+
+
+def check_link_cases(lab, outputs, rows, check_case):
+    # Only relative targets inside the source can be relocated when 7-Zip stores links (-snl).
+    links = lab / "Liên kết"
+    external = links / "Ngoài nguồn" / "external.txt"
+    external.parent.mkdir(parents=True)
+    external.write_text("data outside the source\n", encoding="utf-8")
+    absolute_outside = links / "Tuyệt đối ra ngoài"
+    absolute_inside = links / "Tuyệt đối vào trong"
+    escape = links / "Tương đối ra ngoài"
+    inside = links / "Tương đối hợp lệ"
+    for root in (absolute_outside, absolute_inside, escape, inside):
+        root.mkdir()
+        (root / "Ghi chú.txt").write_text("tệp thường trong nguồn\n", encoding="utf-8")
+    for root in (absolute_inside, inside):
+        (root / "target.txt").write_text("target inside the source\n", encoding="utf-8")
+    names = ("link-absolute-outside", "link-relative-escape", "link-relative-inside", "link-absolute-inside")
+    try:
+        os.symlink(external, absolute_outside / "outside link.txt")
+        os.symlink(absolute_inside / "target.txt", absolute_inside / "absolute inside link.txt")
+        os.symlink(os.path.relpath(external, escape), escape / "escape link.txt")
+        os.symlink("target.txt", inside / "inside link.txt")
+    except OSError as error:
+        # Creating symlinks needs Developer Mode or an elevated shell on Windows.
+        for name in names:
+            rows[name] = {"verified": False, "error": f"Cannot create a symbolic link: {error}"}
+            print(name, rows[name], flush=True)
+        return
+    message = "Source contains links with absolute targets or targets outside the source"
+    check_case(names[0], absolute_outside, outputs / "Tuyệt đối ra ngoài.7z", expected_error=message,
+               expected_detail="outside link.txt -> ")
+    check_case(names[1], escape, outputs / "Thoát ra.7z", expected_error=message,
+               expected_detail="escape link.txt -> ")
+    check_case(names[2], inside, outputs / "Tương đối.7z", link_check=("inside link.txt", "target.txt"))
+    check_case(names[3], absolute_inside, outputs / "Tuyệt đối vào trong.7z", expected_error=message,
+               expected_detail="absolute inside link.txt -> ")
 
 
 def main():

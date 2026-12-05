@@ -1,0 +1,6 @@
+C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Users\ADMIN\Downloads\Programs\malware_project\Compress-Topic06.ps1 -Source "C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-7550inmp\Liên kết\Tuyệt đối vào trong" -Output "C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-7550inmp\Kết quả nén\Tuyệt đối vào trong.7z" -BinaryDirectory C:\Users\ADMIN\Downloads\Programs\malware_project\bin
+Exit code: 1
+Elapsed seconds: 1.0753
+
+Error: Source contains links with absolute targets or targets outside the source. Replace them with the real files or with relative links inside the source:
+  absolute inside link.txt -> C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-7550inmp\Liên kết\Tuyệt đối vào trong\target.txt (absolute SymbolicLink)
