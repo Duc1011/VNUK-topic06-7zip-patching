@@ -1,6 +1,6 @@
-C:\Users\ADMIN\Downloads\Programs\malware_project\bin\7za.exe x -sccUTF-8 -oC:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-knsve1nx\restore-i3wcav1m -- "C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-knsve1nx\Tài liệu dự án\Bản sao.7z"
+C:\topic06\bin\7za.exe x -sccUTF-8 -oC:\topic06\topic06-tests-7m2elzif\restore-7w_bb2n8 -- "C:\topic06\topic06-tests-7m2elzif\Tài liệu dự án\Bản sao.7z"
 Exit code: 0
-Elapsed seconds: 0.1636
+Elapsed seconds: 0.1062
 
 
 7-Zip (a) 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06
@@ -8,9 +8,9 @@ Elapsed seconds: 0.1636
 Scanning the drive for archives:
 1 file, 351369 bytes (344 KiB)
 
-Extracting archive: C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-knsve1nx\Tài liệu dự án\Bản sao.7z
+Extracting archive: C:\topic06\topic06-tests-7m2elzif\Tài liệu dự án\Bản sao.7z
 --
-Path = C:\Users\ADMIN\Downloads\Programs\malware_project\topic06-tests-knsve1nx\Tài liệu dự án\Bản sao.7z
+Path = C:\topic06\topic06-tests-7m2elzif\Tài liệu dự án\Bản sao.7z
 Type = 7z
 Physical Size = 351369
 Headers Size = 453

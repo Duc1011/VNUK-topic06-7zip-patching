@@ -2,7 +2,7 @@
   "original-default": {
     "options": [],
     "create_exit_code": 0,
-    "seconds": 1.7569,
+    "seconds": 1.3758,
     "archive_bytes": 643952,
     "archive_sha256": "ab74e09c97ae7684e01280b286568a5679edda6720218042c3b53d6f6a96f475",
     "method": "LZMA2:23",
@@ -18,7 +18,7 @@
       "-mx=5"
     ],
     "create_exit_code": 0,
-    "seconds": 0.1096,
+    "seconds": 0.082,
     "archive_bytes": 351369,
     "archive_sha256": "9a39a584dba52de1fd1cc8a63f37d45cef73ba00865b9d02bffef2d512c56748",
     "method": "PPMD",
@@ -34,7 +34,7 @@
       "-mx=9"
     ],
     "create_exit_code": 0,
-    "seconds": 0.7934,
+    "seconds": 0.5105,
     "archive_bytes": 396442,
     "archive_sha256": "48a35b8f53abfa9a3db16d93c5d084a29fe0797675b6bceace7a4ec77e921520",
     "method": "PPMD",
@@ -49,7 +49,7 @@
       "-mx=0"
     ],
     "create_exit_code": 0,
-    "seconds": 0.0292,
+    "seconds": 0.0223,
     "archive_bytes": 6688755,
     "archive_sha256": "f42b7da72d5a5657612cde968c70d61ba77ef16c26eaa148eeec2a45f34230d6",
     "method": "Copy",
@@ -59,10 +59,25 @@
     "paths_and_sha256_match": true,
     "verified": true
   },
+  "original-md": {
+    "options": [
+      "-md=1m"
+    ],
+    "create_exit_code": 0,
+    "seconds": 1.1381,
+    "archive_bytes": 656528,
+    "archive_sha256": "004b6d1c61ba166a97c7888f9ed500d49ba00572ac2f7aa1e2840e5802bf6bbe",
+    "method": "LZMA2:20",
+    "list_exit_code": 0,
+    "test_exit_code": 0,
+    "extract_exit_code": 0,
+    "paths_and_sha256_match": true,
+    "verified": true
+  },
   "patched-default": {
     "options": [],
     "create_exit_code": 0,
-    "seconds": 0.1153,
+    "seconds": 0.1676,
     "archive_bytes": 351369,
     "archive_sha256": "9a39a584dba52de1fd1cc8a63f37d45cef73ba00865b9d02bffef2d512c56748",
     "method": "PPMD",
@@ -80,7 +95,7 @@
       "-m0=LZMA2"
     ],
     "create_exit_code": 0,
-    "seconds": 1.6388,
+    "seconds": 1.2479,
     "archive_bytes": 643952,
     "archive_sha256": "ab74e09c97ae7684e01280b286568a5679edda6720218042c3b53d6f6a96f475",
     "method": "LZMA2:23",
@@ -98,7 +113,7 @@
       "-mx=9"
     ],
     "create_exit_code": 0,
-    "seconds": 0.7077,
+    "seconds": 0.498,
     "archive_bytes": 396442,
     "archive_sha256": "48a35b8f53abfa9a3db16d93c5d084a29fe0797675b6bceace7a4ec77e921520",
     "method": "PPMD",
@@ -116,7 +131,7 @@
       "-mx=0"
     ],
     "create_exit_code": 0,
-    "seconds": 0.0319,
+    "seconds": 0.0202,
     "archive_bytes": 6688755,
     "archive_sha256": "f42b7da72d5a5657612cde968c70d61ba77ef16c26eaa148eeec2a45f34230d6",
     "method": "Copy",
@@ -128,5 +143,23 @@
     "matches_reference": true,
     "expected_method": "Copy",
     "reference": "original-copy"
+  },
+  "patched-md": {
+    "options": [
+      "-md=1m"
+    ],
+    "create_exit_code": 0,
+    "seconds": 1.138,
+    "archive_bytes": 656528,
+    "archive_sha256": "004b6d1c61ba166a97c7888f9ed500d49ba00572ac2f7aa1e2840e5802bf6bbe",
+    "method": "LZMA2:20",
+    "list_exit_code": 0,
+    "test_exit_code": 0,
+    "extract_exit_code": 0,
+    "paths_and_sha256_match": true,
+    "verified": true,
+    "matches_reference": true,
+    "expected_method": "LZMA2:20",
+    "reference": "original-md"
   }
 }
