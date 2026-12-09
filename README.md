@@ -105,7 +105,7 @@ python .\setup_compression.py --package 'D:\Tải xuống\7z2606-extra.7z' `
 Dùng **x64dbg `2026.05.27`** (`release\x64\x64dbg.exe`) trên `bin\7za.exe`.
 
 1. Mở `bin\7za.exe` bằng **File → Open** và để chương trình dừng.
-2. Trong CPU view, bấm `Ctrl+G` và nhập `7za.exe:$78339`. Chụp ảnh **trước khi vá** với ba lệnh `lea edx, [rbx+5]`, `cmp ecx, 0xFFFFFFFF`, `cmovz ecx, edx`.
+2. Trong CPU view, bấm `Ctrl+G` và nhập `7za.exe:$78339`. Chụp ảnh **trước khi vá** với ba lệnh `lea edx, [rbx+5]`, `cmp ecx, 0xFFFFFFFF`, `cmovz ecx, edx` (x64dbg GUI hiển thị `cmove ecx, edx`, cùng opcode `0F 44`).
 3. Bấm `Space` tại `7za.exe:$78339` và ráp `lea r13, [rip+0x84EA0]`, giống lệnh trong `x64dbg-ppmd-template.txt`. Byte mới phải là `4C 8D 2D A0 4E 08 00`.
 4. Hai byte tại `7za.exe:$78340` và `7za.exe:$78341` phải là `90`. Nếu chưa, bấm `Space` tại từng địa chỉ và ráp `nop`, hoặc chọn hai byte trong **Dump 1** rồi dùng **Binary → Fill...** với hex `90`. Không dùng lệnh console `fill` vì lệnh này không ghi vào bảng Patch.
 5. Chụp ảnh **sau khi vá**: `lea r13, ...` rồi hai `nop`. x64dbg thường hiện chú thích chuỗi `"PPMD"` cạnh lệnh `lea`.

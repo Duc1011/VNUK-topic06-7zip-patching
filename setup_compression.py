@@ -6,7 +6,8 @@ import platform
 import subprocess
 import tempfile
 
-from topic06_common import ORIGINAL_SHA, obtain_original, pe_layout, require, rva_to_offset, sha256, sha256_bytes
+from topic06_common import (ORIGINAL_SHA, obtain_original, pe_layout, require,
+                            rva_to_offset, sha256, sha256_bytes, windows_tar)
 
 
 PATCH_RVA = 0x78339
@@ -49,7 +50,7 @@ def main():
         replacement = args.x64dbg_export.read_bytes() if args.x64dbg_export else AFTER
         patched = stage / PATCHED_NAME
         patched.write_bytes(patch_binary(original, replacement))
-        subprocess.run(["tar", "-xf", str(package), "License.txt"], cwd=stage, check=True)
+        subprocess.run([windows_tar(), "-xf", str(package), "License.txt"], cwd=stage, check=True)
         artifacts = (original, patched, stage / "License.txt")
         for file in artifacts:
             target = destination / file.name

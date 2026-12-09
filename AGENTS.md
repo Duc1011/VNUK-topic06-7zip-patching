@@ -4,7 +4,7 @@ Giảng viên yêu cầu demo binary patching trên phần mềm thực tế. Nh
 
 Công cụ hiện tại ưu tiên kích thước archive và dùng bản vá PPMd mức 5. Báo cáo và demo lấy PPMd làm bản chính, Fast (3) là thí nghiệm ban đầu (user chốt 2026-12-02). Xem `README.md` cho công cụ hiện tại và `legacy-fast3/README.md` cho thí nghiệm ban đầu.
 
-Ưu tiên độ chính xác của project và khả năng trình diễn trước giảng viên. Người dùng đã hoãn phần báo cáo, nên chỉ chỉnh PDF hoặc báo cáo khi có yêu cầu mới về phần đó. `docs/VNUK-Project-Proposal-06-EN.pdf` là đề cương tiếng Anh, `docs/VNUK-Topic06-Final-Report-EN.docx` là báo cáo cuối kỳ.
+Ưu tiên độ chính xác của project và khả năng trình diễn trước giảng viên. Chỉ chỉnh báo cáo khi có yêu cầu; khi sửa phải đồng bộ cả `docs/VNUK-Topic06-Final-Report-EN.docx` và `docs/VNUK-Topic06-Final-Report-EN.pdf`. `docs/VNUK-Project-Proposal-06-EN.pdf` là đề cương tiếng Anh, còn `docs/VNUK-Topic06-Final-Report-EN.docx` và `docs/VNUK-Topic06-Final-Report-EN.pdf` là báo cáo cuối kỳ.
 
 ## Nguồn sự thật
 1. Quyết định mới của user (luật dùng cho mọi việc ghi vào file này; luật của một phần ghi vào `docs/rules/<Phần>.md`).
@@ -21,10 +21,11 @@ Thư mục là `docs/` chữ thường: Windows không phân biệt hoa thườn
   Thư mục `topic06-*/` và `bin/` nằm trong `.gitignore`.
 
 ## Đổi X thì nhớ Y
-- SHA-256 của `7za-ppmd.exe` ghi ở 3 chỗ: `PATCHED_SHA` trong `setup_compression.py`, `Compress-Topic06.ps1` và bảng SHA-256 trong `README.md`. SHA-256 của EXE gốc và gói nằm ở `topic06_common.py`, `Compress-Topic06.ps1` và `README.md`.
-- Byte vá (`BEFORE`/`AFTER`, RVA `0x78339`) trong `setup_compression.py` phải khớp `x64dbg-ppmd-template.txt`, `topic06-ppmd.1337`, khối disassembly và các bước x64dbg GUI trong `README.md`.
-- Chạy lại benchmark thì cập nhật bảng số liệu và phần trăm trong `README.md` theo `results.json` mới.
+- SHA-256 của `7za-ppmd.exe` (`PATCHED_SHA`) nằm ở `setup_compression.py`, `Compress-Topic06.ps1`, bảng SHA-256 và bước 7 x64dbg GUI trong `README.md`. SHA-256 của EXE gốc (`ORIGINAL_SHA`) nằm ở `topic06_common.py`, `Compress-Topic06.ps1` và `README.md` (cùng `legacy-fast3/`), còn SHA-256 của gói (`PACKAGE_SHA`) nằm ở `topic06_common.py` và `README.md` (không có trong `Compress-Topic06.ps1`). Khi đổi hash, đồng bộ thêm `docs/VNUK-Topic06-Final-Report-EN.docx`, `docs/VNUK-Topic06-Final-Report-EN.pdf` và `VNUK-Topic06-Tai-lieu-on-bao-ve.docx`.
+- Byte vá (`BEFORE`/`AFTER`, RVA `0x78339`) trong `setup_compression.py` phải khớp `x64dbg-ppmd-template.txt`, `topic06-ppmd.1337`, `tools/Topic06Method.java`, khối disassembly và các bước x64dbg GUI trong `README.md`.
+- Chạy lại benchmark thì cập nhật bảng số liệu và phần trăm trong `README.md` theo `results.json` mới, đồng thời đồng bộ `docs/VNUK-Topic06-Final-Report-EN.docx`, `docs/VNUK-Topic06-Final-Report-EN.pdf` và `VNUK-Topic06-Tai-lieu-on-bao-ve.docx`.
   Mẫu ZIP sinh ra khác SHA-256 giữa Python 3.13.1 và 3.14.10 (đo 2026-12-02), nên số PPMd của ZIP đổi theo bản Python.
+- Khi chỉnh sửa `docs/VNUK-Topic06-Final-Report-EN.docx`, xuất lại `docs/VNUK-Topic06-Final-Report-EN.pdf` để giữ hai bản đồng bộ.
 
 ## Mục lục `docs/rules/`
 | File | Đọc trước khi đụng vào |
