@@ -103,7 +103,7 @@ def verify_cli(lab, logs, original, fixtures, powershell, binaries):
     def check_case(name, source, output, expected_winner=None, expected_error=None, inject=False,
                    expected_detail=None, link_check=None):
         prior = sha256(output) if output.is_file() else None
-        expected = manifest(source) if source.exists() and name != "all-fail-locked" else None
+        expected = manifest(source) if source.exists() and not expected_error else None
         command = [*prefix, "-Source", source, "-Output", output, "-BinaryDirectory", binaries]
         log = logs / f"{name}-cli.txt"
         if inject:
@@ -143,7 +143,7 @@ def verify_cli(lab, logs, original, fixtures, powershell, binaries):
                 match = actual == expected and [p.name for p in extracted.iterdir()] == [source.name]
                 write_json(logs / f"{name}-manifest.json", {"matches": match, "source": expected, "extracted": actual})
             sizes = {label: int(count) for label, count in re.findall(
-                r"(?m)^(Original default|Patched default|PPMd Ultra)\s+\S+\s+(\d+)\s+PASS\s*$", text)}
+                r"(?m)^(Original default|Patched default|PPMd Ultra)\s+\S.*?\s+(\d+)\s+PASS\s*$", text)}
             selected = re.search(r"Selected (Original default|Patched default|PPMd Ultra) \(", text)
             winner = selected.group(1) if selected else None
             match = match and result.returncode == 0
@@ -176,7 +176,10 @@ def verify_cli(lab, logs, original, fixtures, powershell, binaries):
     existing = outputs / "Existing.7z"
     existing.write_bytes(b"existing destination")
     check_case("existing-output", single, existing, expected_error="Output already exists")
-    check_case("one-candidate-fails", text_tree, text_tree / "Sau lỗi.7z", "PPMd Ultra", inject=True)
+    after_failure = text_tree / "Sau lỗi.7z"
+    check_case("one-candidate-fails", text_tree, after_failure, "PPMd Ultra", inject=True)
+    if after_failure.exists():
+        after_failure.rename(outputs / after_failure.name)
     locked = lab / "Locked.txt"
     locked.write_bytes(b"contents held with an exclusive sharing mode")
     with exclusive_read_lock(locked):

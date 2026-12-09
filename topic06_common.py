@@ -1,6 +1,7 @@
 """Shared release verification, PE layout and fixture helpers for Topic 06."""
 import hashlib
 import os
+from pathlib import Path
 import random
 import struct
 import subprocess
@@ -26,6 +27,11 @@ def sha256_bytes(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def windows_tar():
+    system_tar = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "tar.exe"
+    return str(system_tar) if system_tar.is_file() else "tar"
+
+
 def obtain_original(lab, package_path):
     if package_path:
         package = package_path
@@ -35,7 +41,7 @@ def obtain_original(lab, package_path):
             package.write_bytes(source.read())
     require(sha256(package) == PACKAGE_SHA, "Unexpected Extra package SHA-256.")
     # Windows inbox bsdtar supports 7z containers. Extract just the named member.
-    subprocess.run(["tar", "-xf", str(package), "x64/7za.exe"], cwd=lab, check=True)
+    subprocess.run([windows_tar(), "-xf", str(package), "x64/7za.exe"], cwd=lab, check=True)
     return lab / "x64" / "7za.exe"
 
 

@@ -70,15 +70,25 @@ function New-CandidateDirectory([string[]]$Parents, [string]$SourceDirectory) {
 
 function Get-NormalizedPath([string]$Path) {
     # Remove Win32 namespace prefixes so logical and final paths compare as plain paths.
-    if ($Path.StartsWith('\\?\UNC\')) { $Path = '\\' + $Path.Substring(8) }
-    elseif ($Path.StartsWith('\\?\') -or $Path.StartsWith('\??\')) { $Path = $Path.Substring(4) }
-    return [IO.Path]::GetFullPath($Path).TrimEnd('\')
+    if ($Path.StartsWith('\\?\UNC\', [StringComparison]::OrdinalIgnoreCase) -or
+        $Path.StartsWith('\??\UNC\', [StringComparison]::OrdinalIgnoreCase)) {
+        $Path = '\\' + $Path.Substring(8)
+    } elseif ($Path -match '^(\\\\\?\\|\\\?\?\\)Volume\{') {
+        return ('\\?\' + $Path.Substring(4)).TrimEnd('\')
+    } elseif ($Path.StartsWith('\\?\') -or $Path.StartsWith('\??\')) {
+        $Path = $Path.Substring(4)
+    }
+    if ($Path -match '^[A-Za-z]:$') { $Path += '\' }
+    $full = [IO.Path]::GetFullPath($Path)
+    if ($full -match '^[A-Za-z]:\\$') { return $full }
+    return $full.TrimEnd('\')
 }
 
 function Test-PathInside([string]$Path, [string[]]$Roots) {
     foreach ($root in $Roots) {
+        $prefix = if ($root.EndsWith('\')) { $root } else { $root + '\' }
         if ($Path.Equals($root, [StringComparison]::OrdinalIgnoreCase) -or
-            $Path.StartsWith($root + '\', [StringComparison]::OrdinalIgnoreCase)) { return $true }
+            $Path.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) { return $true }
     }
     return $false
 }
@@ -88,6 +98,43 @@ function Get-LinkInfo([string]$Path) {
     $linked = Get-Item -LiteralPath $Path -Force
     if (@('SymbolicLink', 'Junction') -notcontains [string]$linked.LinkType) { return $null }
     [pscustomobject]@{ Type = [string]$linked.LinkType; Target = [string](@($linked.Target) | Select-Object -First 1) }
+}
+
+function Test-RelativeLinkTarget([string]$StartDirectory, [string]$Target, [string[]]$Roots) {
+    # Resolve components step by step so chained relative links cannot escape physically or loop.
+    if ([string]::IsNullOrWhiteSpace($Target) -or [IO.Path]::IsPathRooted($Target)) { return $false }
+    try {
+        $current = Get-NormalizedPath $StartDirectory
+        if (-not (Test-PathInside $current $Roots)) { return $false }
+        $pendingParts = New-Object 'System.Collections.Generic.Stack[string]'
+        $initialParts = @($Target.Split(@('\', '/'), [StringSplitOptions]::RemoveEmptyEntries))
+        if ($initialParts.Count -eq 0) { return $false }
+        for ($i = $initialParts.Count - 1; $i -ge 0; $i--) { $pendingParts.Push($initialParts[$i]) }
+        $hops = 0
+        while ($pendingParts.Count -gt 0) {
+            $part = $pendingParts.Pop()
+            if ($part.IndexOf(':') -ge 0) { return $false }
+            $next = Get-NormalizedPath (Join-Path $current $part)
+            if (-not (Test-PathInside $next $Roots)) { return $false }
+            $probe = Get-Item -LiteralPath $next -Force -ErrorAction SilentlyContinue
+            if ($null -ne $probe -and ($probe.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                $hop = Get-LinkInfo $probe.FullName
+                if ($null -ne $hop) {
+                    if ([string]::IsNullOrWhiteSpace($hop.Target) -or [IO.Path]::IsPathRooted($hop.Target)) { return $false }
+                    $hops++
+                    if ($hops -gt 32) { return $false }
+                    $hopParts = @($hop.Target.Split(@('\', '/'), [StringSplitOptions]::RemoveEmptyEntries))
+                    if ($hopParts.Count -eq 0) { return $false }
+                    for ($i = $hopParts.Count - 1; $i -ge 0; $i--) { $pendingParts.Push($hopParts[$i]) }
+                    continue
+                }
+            }
+            $current = $next
+        }
+        return (Test-PathInside $current $Roots)
+    } catch {
+        return $false
+    }
 }
 
 function Find-UnsupportedLinks([IO.DirectoryInfo]$Root, [string[]]$Roots) {
@@ -108,14 +155,7 @@ function Find-UnsupportedLinks([IO.DirectoryInfo]$Root, [string[]]$Roots) {
             # Never descend into a link; check where it points instead.
             $relative = $child.FullName.Substring($base.Length).TrimStart('\')
             $kind = if ([IO.Path]::IsPathRooted($link.Target)) { 'absolute' } else { 'relative' }
-            if ($kind -eq 'relative') {
-                try {
-                    $resolved = Get-NormalizedPath (Join-Path $directory.FullName $link.Target)
-                    if ($link.Target -and (Test-PathInside $resolved $Roots)) { continue }
-                } catch {
-                    # Reject relative targets that cannot be resolved to a path.
-                }
-            }
+            if ($kind -eq 'relative' -and (Test-RelativeLinkTarget $directory.FullName $link.Target $Roots)) { continue }
             $problems.Add("$relative -> $($link.Target) ($kind $($link.Type))")
         }
     }
@@ -170,7 +210,7 @@ try {
     $fileName = [IO.Path]::GetFileName($destination)
     if ($provider.Name -ne 'FileSystem' -or [IO.Path]::GetExtension($destination) -ne '.7z' -or
         $fileName.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0 -or
-        $fileName -match '^(CON|PRN|AUX|NUL|COM[1-9\u00b9\u00b2\u00b3]|LPT[1-9\u00b9\u00b2\u00b3])\.') {
+        $fileName -match '^(CON|PRN|AUX|NUL|COM[1-9\u00b9\u00b2\u00b3]|LPT[1-9\u00b9\u00b2\u00b3])\s*\.') {
         throw 'Output must be a valid filesystem path ending in .7z.'
     }
     $destParent = [IO.Path]::GetDirectoryName($destination)
