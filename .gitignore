@@ -7,3 +7,7 @@ topic06-*/
 /7za-ppmd-import.exe
 /demo-*.7z
 .claude-memory/
+graphify-out/
+.graphify/
+CLAUDE.md
+AGENTS.md
